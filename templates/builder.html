@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Builder · Interactive DFA Simulator{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Build your own DFA</h1>
+  <p class="muted">Define Q, Σ, q<sub>0</sub>, F and δ. The server checks that your machine is a complete, valid DFA before you can run it.</p>
+</div>
+
+<div class="builder-grid">
+  <section class="card" aria-label="DFA definition">
+    <h2>1 · States, alphabet, start and accepting states</h2>
+    <div class="form-grid">
+      <label for="b-name">Name (optional)</label>
+      <input id="b-name" type="text" maxlength="80" placeholder="My DFA">
+
+      <label for="b-states">States Q <span class="muted small">(comma separated)</span></label>
+      <input id="b-states" type="text" spellcheck="false" placeholder="q0, q1">
+
+      <label for="b-alphabet">Alphabet Σ <span class="muted small">(single characters, comma separated)</span></label>
+      <input id="b-alphabet" type="text" spellcheck="false" placeholder="0, 1">
+    </div>
+    <div class="button-row">
+      <button type="button" class="btn btn-primary" id="b-make-table">Create transition table</button>
+      <button type="button" class="btn" id="b-example">Load example</button>
+      <button type="button" class="btn" id="b-clear">Clear</button>
+    </div>
+
+    <div id="b-step2" hidden>
+      <div class="form-grid">
+        <label for="b-start">Start state q<sub>0</sub></label>
+        <select id="b-start"></select>
+        <span class="label-like">Accepting states F</span>
+        <div id="b-accepts" class="check-row" role="group" aria-label="Accepting states"></div>
+      </div>
+
+      <h2>2 · Transition function δ</h2>
+      <p class="muted small">Pick exactly one next state for every (state, symbol) pair.</p>
+      <div class="table-wrap" id="b-table"></div>
+
+      <label class="check-inline">
+        <input type="checkbox" id="b-sink">
+        Fill missing transitions with a dead (sink) state instead of reporting them as errors
+      </label>
+      <div class="button-row">
+        <button type="button" class="btn btn-primary" id="b-build">Validate &amp; build DFA</button>
+      </div>
+    </div>
+
+    <div class="error-box" id="b-errors" role="alert" hidden></div>
+    <div class="success-box" id="b-success" role="status" hidden></div>
+  </section>
+
+  <section class="card" aria-label="Import or export as JSON">
+    <h2>Save / load as JSON</h2>
+    <p class="muted small">Copy this text to keep your DFA, or paste a saved one and press Load.</p>
+    <textarea id="b-json" rows="14" spellcheck="false" class="mono" aria-label="DFA as JSON"></textarea>
+    <div class="button-row">
+      <button type="button" class="btn" id="b-export">Show current as JSON</button>
+      <button type="button" class="btn" id="b-import">Load from JSON</button>
+    </div>
+  </section>
+</div>
+
+<div id="b-sim" hidden>
+  <div class="page-head"><h2 id="b-sim-title">Simulate your DFA</h2></div>
+  {% include "_sim_panel.html" %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/viz-global.js') }}"></script>
+<script src="{{ url_for('static', filename='js/diagram.js') }}"></script>
+<script src="{{ url_for('static', filename='js/simulator.js') }}"></script>
+<script src="{{ url_for('static', filename='js/builder.js') }}"></script>
+{% endblock %}

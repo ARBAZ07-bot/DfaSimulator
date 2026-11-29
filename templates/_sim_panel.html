@@ -1,0 +1,81 @@
+{# Shared simulation panel. Used by simulator.html and builder.html.
+   simulator.js finds these elements by their data-* attributes. #}
+<div class="sim-layout" data-sim-panel>
+  <section class="card sim-controls" aria-label="Simulation">
+    <h2>Run an input string</h2>
+    <form data-sim-form autocomplete="off">
+      <label for="input-string">Input string <span class="muted small">(leave empty to test ε)</span></label>
+      <div class="input-row">
+        <input id="input-string" data-input type="text" spellcheck="false" maxlength="1000"
+               placeholder="e.g. 1011" aria-describedby="alphabet-hint">
+        <button type="submit" class="btn btn-primary" data-btn="start">Start</button>
+      </div>
+      <p id="alphabet-hint" class="muted small" data-alphabet-hint></p>
+    </form>
+
+    <div class="examples" data-examples hidden>
+      <span class="small muted">Try:</span>
+      <div class="chips" data-example-chips></div>
+    </div>
+
+    <div class="control-bar" role="group" aria-label="Step controls">
+      <button type="button" class="btn" data-btn="prev" disabled title="Previous step (←)">◀ Prev</button>
+      <button type="button" class="btn" data-btn="next" disabled title="Next step (→)">Next ▶</button>
+      <button type="button" class="btn" data-btn="play" disabled title="Play (space)">▶ Play</button>
+      <button type="button" class="btn" data-btn="pause" disabled title="Pause (space)">❚❚ Pause</button>
+      <button type="button" class="btn" data-btn="reset" disabled title="Reset (R)">↺ Reset</button>
+      <label class="speed small">Speed
+        <select data-speed aria-label="Playback speed">
+          <option value="1400">Slow</option>
+          <option value="800" selected>Normal</option>
+          <option value="350">Fast</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="error-box" data-error role="alert" hidden></div>
+
+    <div class="status-grid" data-status hidden>
+      <div><span class="label">Step</span><span class="value" data-step-no>0 / 0</span></div>
+      <div><span class="label">Current state</span><span class="value mono" data-cur-state>–</span></div>
+      <div><span class="label">Input symbol</span><span class="value mono" data-cur-symbol>–</span></div>
+      <div><span class="label">Next state</span><span class="value mono" data-next-state>–</span></div>
+    </div>
+
+    <div class="tape" data-tape aria-label="Input tape" hidden></div>
+    <p class="transition-line mono" data-transition-line aria-live="polite"></p>
+
+    <div class="result" data-result aria-live="polite" hidden></div>
+  </section>
+
+  <section class="card diagram-card" aria-label="State transition diagram">
+    <div class="card-head">
+      <h2>Transition diagram</h2>
+      <ul class="legend small" aria-label="Legend">
+        <li><span class="sw sw-start"></span>start (→)</li>
+        <li><span class="sw sw-accept"></span>accepting (◎)</li>
+        <li><span class="sw sw-current"></span>current</li>
+        <li><span class="sw sw-edge"></span>active edge</li>
+      </ul>
+    </div>
+    <div class="diagram" data-diagram><p class="muted">Loading diagram…</p></div>
+  </section>
+</div>
+
+<div class="info-grid">
+  <section class="card" aria-label="Transition table">
+    <h2>Transition table δ</h2>
+    <div class="table-wrap" data-table></div>
+    <p class="muted small">→ marks the start state, * marks accepting states.</p>
+  </section>
+
+  <section class="card" aria-label="Formal definition">
+    <h2>Formal definition</h2>
+    <div data-formal></div>
+  </section>
+</div>
+
+<section class="card" aria-label="Execution trace">
+  <h2>Execution trace</h2>
+  <ol class="trace mono" data-trace><li class="muted">Press Start to see the trace.</li></ol>
+</section>

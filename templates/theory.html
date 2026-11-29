@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Theory · Interactive DFA Simulator{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>DFA theory in 12 short answers</h1>
+  <p class="muted">Everything you need to understand the simulator — and to answer viva questions.</p>
+</div>
+
+<div class="theory">
+  <nav class="card toc" aria-label="Topics">
+    <ol>
+      <li><a href="#t1">What is an automaton?</a></li>
+      <li><a href="#t2">What is a DFA?</a></li>
+      <li><a href="#t3">What is a state?</a></li>
+      <li><a href="#t4">What is an alphabet?</a></li>
+      <li><a href="#t5">What is a transition function?</a></li>
+      <li><a href="#t6">What is an initial state?</a></li>
+      <li><a href="#t7">What is an accepting state?</a></li>
+      <li><a href="#t8">What is an input string?</a></li>
+      <li><a href="#t9">Accepted vs rejected strings</a></li>
+      <li><a href="#t10">DFA vs NFA</a></li>
+      <li><a href="#t11">What is a transition diagram?</a></li>
+      <li><a href="#t12">Limitations of finite automata</a></li>
+    </ol>
+  </nav>
+
+  <div class="theory-body">
+    <article class="card" id="t1">
+      <h2>1. What is an automaton?</h2>
+      <p>An <strong>automaton</strong> (plural: automata) is an abstract machine that reads input and changes its internal condition according to fixed rules. It is a mathematical model of computation — no real hardware, just states and rules.</p>
+      <p class="example"><strong>Example:</strong> a turnstile is <em>Locked</em> or <em>Unlocked</em>. Inserting a coin unlocks it; pushing through locks it again.</p>
+    </article>
+
+    <article class="card" id="t2">
+      <h2>2. What is a DFA?</h2>
+      <p>A <strong>Deterministic Finite Automaton</strong> is an automaton with a <em>finite</em> number of states in which every move is <em>determined</em>: for each state and each input symbol there is exactly one next state. Formally it is the 5-tuple</p>
+      <p class="math big">M = (Q, Σ, δ, q<sub>0</sub>, F)</p>
+      <p>The set of all strings a DFA accepts is called its <strong>language</strong>, L(M).</p>
+    </article>
+
+    <article class="card" id="t3">
+      <h2>3. What is a state?</h2>
+      <p>A <strong>state</strong> is the machine's memory: a summary of everything important it has read so far. The set of all states is <strong>Q</strong>, and it must be finite.</p>
+      <p class="example"><strong>Example:</strong> to check "even number of 1s" we only need two states — <span class="mono">q0</span> (even so far) and <span class="mono">q1</span> (odd so far). We never store the whole string.</p>
+    </article>
+
+    <article class="card" id="t4">
+      <h2>4. What is an alphabet?</h2>
+      <p>The <strong>alphabet Σ</strong> is the finite, non-empty set of symbols the machine may read. In this simulator each symbol is one character.</p>
+      <p class="example"><strong>Example:</strong> Σ = {0, 1} for binary strings; Σ = {a, b, c} for strings of letters. A symbol outside Σ (like <span class="mono">2</span> for binary) makes the input <em>invalid</em> — it is neither accepted nor rejected.</p>
+    </article>
+
+    <article class="card" id="t5">
+      <h2>5. What is a transition function?</h2>
+      <p>The <strong>transition function δ : Q × Σ → Q</strong> is the rule book. Given the current state and the symbol being read, it returns the one next state. Because it is a <em>total function</em>, every pair (state, symbol) must have a defined value.</p>
+      <p class="example"><strong>Example:</strong> δ(q0, 1) = q1 means "in q0, reading 1, go to q1". In code this is just <span class="mono">transitions["q0"]["1"]</span>.</p>
+    </article>
+
+    <article class="card" id="t6">
+      <h2>6. What is an initial state?</h2>
+      <p>The <strong>initial (start) state q<sub>0</sub></strong> is where every computation begins. There is exactly one. In diagrams it has an arrow coming in from nowhere.</p>
+    </article>
+
+    <article class="card" id="t7">
+      <h2>7. What is an accepting state?</h2>
+      <p><strong>Accepting (final) states</strong> form the set <strong>F ⊆ Q</strong>. If the machine is in one of them after the whole input has been read, the string is accepted. They are drawn as double circles. F may be empty (then nothing is accepted) or contain q<sub>0</sub> (then ε is accepted).</p>
+    </article>
+
+    <article class="card" id="t8">
+      <h2>8. What is an input string?</h2>
+      <p>An <strong>input string</strong> is a finite sequence of symbols from Σ, read left to right. The string with no symbols is the <strong>empty string ε</strong>. On ε the DFA makes no moves and stays in q<sub>0</sub>, so ε is accepted exactly when q<sub>0</sub> ∈ F.</p>
+      <p class="example"><strong>Example:</strong> Σ* is the set of all strings over Σ, e.g. {ε, 0, 1, 00, 01, 10, 11, 000, …}.</p>
+    </article>
+
+    <article class="card" id="t9">
+      <h2>9. Accepted and rejected strings</h2>
+      <p>We extend δ to whole strings: δ̂(q, ε) = q and δ̂(q, wa) = δ(δ̂(q, w), a). Then</p>
+      <ul>
+        <li><strong>Accepted:</strong> δ̂(q<sub>0</sub>, w) ∈ F</li>
+        <li><strong>Rejected:</strong> δ̂(q<sub>0</sub>, w) ∉ F</li>
+      </ul>
+      <p class="example"><strong>Example (even 1s):</strong> 1011 ends in q1 ∉ F → rejected. 1001 ends in q0 ∈ F → accepted.</p>
+    </article>
+
+    <article class="card" id="t10">
+      <h2>10. DFA vs NFA</h2>
+      <div class="table-wrap">
+        <table class="compare">
+          <thead><tr><th>Feature</th><th>DFA</th><th>NFA</th></tr></thead>
+          <tbody>
+            <tr><td>Next states per (state, symbol)</td><td>exactly one</td><td>zero, one or many</td></tr>
+            <tr><td>ε-transitions</td><td>not allowed</td><td>allowed (ε-NFA)</td></tr>
+            <tr><td>δ</td><td>Q × Σ → Q</td><td>Q × (Σ ∪ {ε}) → 2<sup>Q</sup></td></tr>
+            <tr><td>Accepts if…</td><td>the single run ends in F</td><td>at least one run ends in F</td></tr>
+            <tr><td>Size</td><td>can be up to 2<sup>n</sup> states</td><td>often much smaller</td></tr>
+            <tr><td>Power</td><td colspan="2">Equal — both recognise exactly the regular languages (subset construction converts NFA → DFA).</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </article>
+
+    <article class="card" id="t11">
+      <h2>11. What is a transition diagram?</h2>
+      <p>A <strong>transition diagram</strong> draws a DFA as a directed graph: circles are states, labelled arrows are transitions, an arrow from nowhere marks q<sub>0</sub>, and double circles mark accepting states. A <strong>self-loop</strong> is an arrow from a state back to itself, e.g. δ(q0, 0) = q0. The diagrams in this app are generated automatically from the real transition table using Graphviz.</p>
+    </article>
+
+    <article class="card" id="t12">
+      <h2>12. Limitations of finite automata</h2>
+      <ul>
+        <li><strong>Finite memory only.</strong> A DFA cannot count without bound, so it cannot recognise {0<sup>n</sup>1<sup>n</sup> | n ≥ 0} or balanced parentheses (proved with the <em>pumping lemma</em>). Those need a pushdown automaton (stack).</li>
+        <li><strong>Only regular languages.</strong> DFAs recognise exactly the languages described by regular expressions.</li>
+        <li><strong>Yes/no answers only.</strong> A DFA produces no output besides accept/reject (Mealy/Moore machines add output).</li>
+        <li><strong>State explosion.</strong> Converting an NFA with n states can need up to 2<sup>n</sup> DFA states.</li>
+      </ul>
+      <p class="example"><strong>Where DFAs are used anyway:</strong> lexical analysers in compilers, regex/pattern matching, input validation, protocol and vending-machine controllers, text search.</p>
+    </article>
+  </div>
+</div>
+{% endblock %}

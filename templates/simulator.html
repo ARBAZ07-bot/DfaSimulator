@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Simulator · Interactive DFA Simulator{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>DFA Simulator</h1>
+  <p class="muted">Choose a machine, type a string, and step through the computation.</p>
+</div>
+
+<div class="dfa-picker" role="radiogroup" aria-label="Choose a predefined DFA">
+  {% for d in dfas %}
+  <button type="button" class="pick" role="radio" aria-checked="false" data-dfa-id="{{ d.id }}">
+    <span class="tag">DFA {{ "ABCD"[loop.index0] }}</span>
+    <strong>{{ d.name }}</strong>
+    <span class="small muted">{{ d.short }}</span>
+  </button>
+  {% endfor %}
+</div>
+
+<section class="card about-dfa" data-about aria-live="polite">
+  <h2 data-about-name>Loading…</h2>
+  <p class="math" data-about-language></p>
+  <p data-about-explanation></p>
+  <div class="two-col">
+    <div>
+      <h3>What each state remembers</h3>
+      <ul data-about-states></ul>
+    </div>
+    <div>
+      <h3>Examples</h3>
+      <p class="small"><span class="pill pill-ok">accepted</span> <span class="mono" data-about-acc></span></p>
+      <p class="small"><span class="pill pill-bad">rejected</span> <span class="mono" data-about-rej></span></p>
+    </div>
+  </div>
+</section>
+
+{% include "_sim_panel.html" %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/viz-global.js') }}"></script>
+<script src="{{ url_for('static', filename='js/diagram.js') }}"></script>
+<script src="{{ url_for('static', filename='js/simulator.js') }}"></script>
+<script>DFASim.initSimulatorPage();</script>
+{% endblock %}
